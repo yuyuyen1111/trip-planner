@@ -4,13 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>旅手帳 Trip Planner</title>
-  <!-- 蝴蝶結/旅手帳風格的 SVG Icon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a06f8e'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='white'%3E%E2%9C%88%3C/text%3E%3C/svg%3E">
-  <!-- social -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="旅手帳 Trip Planner">
-  <meta property="og:description" content="關西與多旅程規劃、交通卡儲值與預算記帳工具。">
-  <meta property="og:url" content="https://yuyuyen1111.github.io/trip-planner/">
   <!-- Google Fonts: Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,9 +77,9 @@
         <div class="min-w-0">
           <h1 class="text-lg sm:text-xl font-bold tracking-wide flex items-center gap-2 truncate">
             <i data-lucide="luggage" class="w-5 h-5 shrink-0"></i>
-            旅手帳
+            旅手帳 Trip Planner
           </h1>
-          <p class="text-[11px] text-white/80 mt-0.5 truncate">行程規劃・交通卡・購物記帳</p>
+          <p class="text-[11px] text-white/80 mt-0.5 truncate">多旅程行程規劃・交通卡儲值・購物記帳</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="exportAllData()" title="匯出 JSON 備份" class="p-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
@@ -1081,11 +1074,9 @@
 
       let html =
         '<div class="px-1">' +
-          '<div class="flex items-center gap-1.5">' +
+          '<div class="flex items-center gap-1">' +
             '<h2 class="text-base font-bold text-brand-dark">Day ' + (dayIdx + 1) + '（' + formatMD(day.date) + '）</h2>' +
-            '<button type="button" onclick="openDayModal(\'' + day.id + '\')" title="編輯日期" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-dark hover:bg-brand-light transition">' +
-              '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>' +
-            '</button>' +
+            '<button type="button" onclick="openDayModal(\'' + day.id + '\')" title="管理日期" class="text-[11px] text-slate-400 hover:text-brand-dark flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg hover:bg-brand-light transition"><i data-lucide="pencil" class="w-3 h-3"></i>管理</button>' +
           '</div>' +
           (day.subtitle ? '<p class="text-xs text-slate-500 mt-0.5">' + escapeHtml(day.subtitle) + '</p>' : '') +
         '</div>';
