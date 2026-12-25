@@ -4,12 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>旅手帳 Trip Planner</title>
-  <!-- sns -->
+  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a06f8e'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='white'%3E%E2%9C%88%3C/text%3E%3C/svg%3E">
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="旅手帳 Trip Planner" />
-  <meta property="og:description" content="日本旅程規劃、交通卡儲值與預算記帳工具。" />
-  <meta property="og:url" content="https://yuyuyen1111.github.io/trip-planner/" />
   <!-- Google Fonts: Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -81,6 +77,17 @@
     .note-link:hover {
       color: #a06f8e;
     }
+    /* 唯讀分享模式：隱藏編輯、新增、刪除、購物、交通儀表板與底部導覽列 */
+    body.read-only-mode .edit-only,
+    body.read-only-mode #transportDashboard,
+    body.read-only-mode #bottomNav,
+    body.read-only-mode #tab-shopping,
+    body.read-only-mode #tab-topup {
+      display: none !important;
+    }
+    body.read-only-mode .shared-only {
+      display: flex !important;
+    }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen bg-[#F8F9FA] text-slate-800">
@@ -94,14 +101,14 @@
             <i data-lucide="luggage" class="w-5 h-5 shrink-0"></i>
             旅手帳 Trip Planner
           </h1>
-          <p class="text-[11px] text-white/80 mt-0.5 truncate">多旅程行程規劃・交通卡儲值・購物記帳</p>
+          <p class="text-[11px] text-white/80 mt-0.5 truncate">多旅程行程規劃・交通卡儲值・購物記帳・純行程分享</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="exportAllData()" title="匯出 JSON 備份" class="p-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span class="hidden sm:inline">匯出</span>
           </button>
-          <label title="匯入 JSON 還原" class="cursor-pointer p-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
+          <label title="匯入 JSON 備份或純行程分享檔" class="cursor-pointer p-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
             <i data-lucide="upload" class="w-4 h-4"></i>
             <span class="hidden sm:inline">匯入</span>
             <input type="file" accept=".json" class="hidden" onchange="importAllData(event)" />
@@ -115,9 +122,14 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-4 pt-5 space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between flex-wrap gap-2">
         <h2 class="text-sm font-bold text-brand-dark">我的旅程（<span id="tripCount">0</span>）</h2>
-        <span class="text-[11px] text-slate-500">資料自動儲存於本機</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="previewReadOnlyFromFirstTrip()" class="px-2.5 py-1 rounded-full bg-brand-light border border-brand-border text-brand-dark text-[11px] font-semibold hover:bg-brand-border/60 transition flex items-center gap-1">
+            <i data-lucide="eye" class="w-3 h-3"></i>預覽唯讀分享模式
+          </button>
+          <span class="text-[11px] text-slate-500">資料自動儲存於本機</span>
+        </div>
       </div>
       <div id="tripListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </main>
@@ -128,24 +140,38 @@
     <header class="sticky top-0 z-30 bg-brand text-white shadow-md">
       <div class="max-w-2xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <button type="button" onclick="goHome()" class="shrink-0 p-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-semibold">
+          <button type="button" onclick="goHome()" class="edit-only shrink-0 p-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-semibold">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             <span class="hidden sm:inline">首頁</span>
           </button>
           <div class="min-w-0">
             <h1 id="detailTripTitle" class="text-sm sm:text-base font-bold truncate">旅程標題</h1>
-            <button type="button" onclick="openRateModal()" class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-medium transition active:scale-95">
-              <span id="headerRateBadge">1 JPY = 0.215 TWD</span>
-              <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
-            </button>
+            <div class="edit-only flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <button type="button" onclick="openRateModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-medium transition active:scale-95">
+                <span id="headerRateBadge">1 JPY = 0.215 TWD</span>
+                <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+              </button>
+              <button type="button" onclick="toggleDashboardCurrency()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-semibold transition active:scale-95" title="切換儀表板幣別">
+                <i data-lucide="coins" class="w-2.5 h-2.5"></i>
+                <span id="headerCurrencyBadge">JPY</span>
+              </button>
+            </div>
+            <div class="shared-only hidden mt-0.5 items-center gap-1 text-[10px] text-white/85">
+              <i data-lucide="eye" class="w-3 h-3"></i>
+              <span>唯讀分享版（僅顯示行程）</span>
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openTripModal(activeTripId)" class="px-2.5 py-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
+          <button type="button" onclick="openShareModal()" class="px-2.5 py-2 rounded-xl bg-white text-brand-dark hover:bg-brand-light active:scale-95 transition flex items-center gap-1 text-xs font-bold shadow-sm">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span>分享</span>
+          </button>
+          <button type="button" onclick="openTripModal(activeTripId)" class="edit-only px-2.5 py-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
             <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">編輯資訊</span>
           </button>
-          <button type="button" onclick="exportAllData()" class="px-2.5 py-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
+          <button type="button" onclick="exportAllData()" class="edit-only px-2.5 py-2 rounded-xl bg-brand-dark hover:bg-brand-dark/90 active:scale-95 transition flex items-center gap-1 text-xs font-medium">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">匯出備份</span>
           </button>
@@ -153,7 +179,31 @@
       </div>
     </header>
 
+    <!-- 唯讀分享模式頂部提示列 -->
+    <div class="shared-only hidden bg-brand-light border-b border-brand-border">
+      <div class="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="text-xs text-brand-dark font-medium flex items-center gap-1.5 min-w-0">
+          <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">此為朋友分享的純行程檢視頁，已隱藏個人記帳與購物資料。</span>
+        </div>
+        <button type="button" onclick="cloneSharedTripToLocal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold shadow-sm active:scale-95 transition">
+          複製到我的旅程
+        </button>
+      </div>
+    </div>
+
     <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+      <!-- 預覽測試用模式切換列（不影響分享連結） -->
+      <div class="rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-1.5 text-slate-600">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-brand"></i>
+          <span>檢視模式：<strong id="modeIndicatorText" class="text-brand-dark">本機編輯模式</strong></span>
+        </div>
+        <button type="button" onclick="togglePreviewReadOnlyMode()" class="px-2.5 py-1 rounded-lg bg-brand-light hover:bg-brand-border/60 text-brand-dark font-semibold transition">
+          切換為<span id="modeToggleLabel">唯讀分享預覽</span>
+        </button>
+      </div>
+
       <!-- 頂部 3 卡式交通儀表板（僅行程與儲值頁顯示） -->
       <section id="transportDashboard" class="grid grid-cols-3 gap-2.5">
         <div class="bg-gradient-to-br from-brand to-brand-dark text-white rounded-2xl p-3 text-center shadow-sm">
@@ -164,8 +214,8 @@
           <div class="text-[10px] text-slate-500 font-medium truncate">當日交通費</div>
           <div id="dashDayTotal" class="text-sm sm:text-base font-bold text-brand-dark mt-1 leading-tight">¥0</div>
         </div>
-        <div class="bg-brand-light border border-brand-border rounded-2xl p-3 text-center shadow-sm">
-          <div class="text-[10px] text-brand-dark font-medium truncate">交通卡儲值合計</div>
+        <div class="bg-white border border-brand-border rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[10px] text-slate-500 font-medium truncate">交通卡儲值合計</div>
           <div id="dashTopUpTotal" class="text-sm sm:text-base font-bold text-brand-dark mt-1 leading-tight">¥0</div>
         </div>
       </section>
@@ -174,7 +224,7 @@
       <section id="tab-itinerary" class="space-y-4">
         <div class="flex items-center gap-2">
           <div id="dayPillsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 flex-1"></div>
-          <button type="button" onclick="openDayModal()" class="shrink-0 bg-white border border-brand-border hover:bg-brand-light text-brand-dark px-3 py-2 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95 transition">
+          <button type="button" onclick="openDayModal()" class="edit-only shrink-0 hover:bg-brand-light text-brand-dark rounded-full text-xs  py-1 px-1 font-semibold flex items-center gap-1 active:scale-95 transition">
             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
             新增日期
           </button>
@@ -261,7 +311,7 @@
     </main>
 
     <!-- 底部固定導覽列 -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-2px_12px_rgba(0,0,0,0.06)]">
+    <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-2px_12px_rgba(0,0,0,0.06)]">
       <div class="max-w-2xl mx-auto grid grid-cols-3 h-16">
         <button type="button" id="nav-itinerary" onclick="switchDetailTab('itinerary')" class="flex flex-col items-center justify-center gap-1 text-brand-dark font-bold transition">
           <i data-lucide="calendar-days" class="w-5 h-5"></i>
@@ -279,7 +329,55 @@
     </nav>
   </div>
 
-  <!-- ==================== MODALS (直系掛載於 body) ==================== -->
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: 分享純行程 -->
+  <div id="shareModal" class="fixed inset-0 z-[100] hidden bg-slate-900/50 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="max-h-[88dvh] w-full sm:max-w-lg flex flex-col bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-modal-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <h3 class="text-base font-bold text-brand-dark flex items-center gap-1.5">
+          <i data-lucide="share-2" class="w-4 h-4"></i>分享純行程
+        </h3>
+        <button type="button" onclick="closeModal('shareModal')" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4 text-sm">
+        <div class="bg-brand-light border border-brand-border rounded-xl p-3 text-xs text-brand-dark leading-relaxed">
+          分享出去的內容<strong>只包含行程</strong>（天數、日期、時段、時間、地點與備註），已自動移除購物清單、交通費金額、付款方式與交通卡儲值紀錄。
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">方式 1：複製 LINE 純文字行程表</div>
+          <pre id="shareTextPreview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-wrap max-h-44 overflow-y-auto font-sans leading-relaxed"></pre>
+          <button type="button" onclick="copyShareItineraryText()" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]">
+            <i data-lucide="copy" class="w-4 h-4"></i>一鍵複製純文字行程表
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">方式 2：唯讀分享連結（#share=）</span>
+            <span id="shareUrlLengthBadge" class="text-[10px] text-slate-400">0 字元</span>
+          </div>
+          <p id="shareLinkWarning" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-relaxed">
+            行程內容較長（網址超過 4000 字元），建議優先改用「純文字行程表」或「下載分享檔」，避免被通訊軟體截斷。
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyShareLink()" class="py-2.5 px-3 rounded-xl bg-white border border-brand-border hover:bg-brand-light text-brand-dark text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>複製唯讀連結
+            </button>
+            <button type="button" onclick="downloadItineraryShareFile()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i>下載分享檔 (.json)
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="shrink-0 border-t border-slate-100 bg-slate-50 px-5 py-3 flex justify-end">
+        <button type="button" onclick="closeModal('shareModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100">關閉</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: 新增/編輯旅程 -->
   <div id="tripModal" class="fixed inset-0 z-[100] hidden bg-slate-900/50 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
@@ -295,7 +393,7 @@
           <input type="hidden" id="trip-id" />
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">旅遊標題 *</label>
-            <input type="text" id="trip-title" required placeholder="例如：東京 5 天 4 夜自由行" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand" />
+            <input type="text" id="trip-title" required placeholder="例如：關西 5 天 4 夜自由行" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -389,7 +487,7 @@
             </div>
             <div class="col-span-2">
               <label class="block text-xs font-semibold text-slate-600 mb-1">行程標題 / 地點 *</label>
-              <input type="text" id="act-title" required placeholder="例如：XX卡拉OK" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand" />
+              <input type="text" id="act-title" required placeholder="例如：掬星台夜景" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand" />
             </div>
           </div>
           <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
@@ -653,7 +751,7 @@
     </div>
   </div>
 
-  <!-- Modal: 通用確認對話框（取代 alert/confirm） -->
+  <!-- Modal: 通用確認對話框 -->
   <div id="confirmModal" class="fixed inset-0 z-[100] hidden bg-slate-900/50 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="max-h-[88dvh] w-full sm:max-w-lg flex flex-col bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-modal-in">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
@@ -675,16 +773,20 @@
   </div>
 
   <!-- Toast 通知 -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
-    <div class="bg-slate-800/95 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+  <div id="toast" class="fixed top-0 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+    <div class="bg-white text-slate-800 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
       <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
       <span id="toastMessage">已儲存</span>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'trip_planner_clean_v3';
+    const STORAGE_KEY = 'trip_planner_share_preview_v1';
     const SCHEMA_VERSION = 3;
+
+    let isReadOnly = false;
+    let sharedTrip = null;
+    let dashboardCurrency = 'JPY'; // 'JPY' | 'TWD'
 
     function refreshIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -702,6 +804,7 @@
         .replace(/'/g, '&#39;');
     }
 
+    // 自動辨識備註中的 http/https 網址並轉為可點擊連結
     function linkify(str) {
       if (str === null || str === undefined) return '';
       const escaped = escapeHtml(str);
@@ -728,37 +831,45 @@
       return currency === 'TWD' ? Math.round(amount / r) : amount;
     }
 
+    function formatDashboardAmount(jpyAmount, rate) {
+      if (dashboardCurrency === 'TWD') {
+        const twd = Math.round(jpyAmount * (Number(rate) > 0 ? Number(rate) : 0.215));
+        return 'NT$' + twd.toLocaleString();
+      }
+      return '¥' + Math.round(jpyAmount).toLocaleString();
+    }
+
     function getDefaultStore() {
       return {
         version: SCHEMA_VERSION,
         trips: [
           {
             id: 'trip-kansai-2027',
-            title: '關西 5 天 4 夜自由行',
+            title: '關西 5 天 4 夜自由行（神戶・京都・大阪）',
             startDate: '2027-01-07',
             endDate: '2027-01-11',
             exchangeRate: 0.215,
             cardType: 'ICOCA',
             days: [
-              { id: 'd1', date: '2027-01-07', subtitle: '神戶三宮' },
-              { id: 'd2', date: '2027-01-08', subtitle: '姬路與舞子' },
-              { id: 'd3', date: '2027-01-09', subtitle: '有馬溫泉與六甲山' },
+              { id: 'd1', date: '2027-01-07', subtitle: '神戶三宮・臨海樂園' },
+              { id: 'd2', date: '2027-01-08', subtitle: '姬路城・明石海峽大橋' },
+              { id: 'd3', date: '2027-01-09', subtitle: '掬星台夜景・恋野温泉 うはらの湯' },
               { id: 'd4', date: '2027-01-10', subtitle: '京都下鴨神社 → 大阪難波' },
-              { id: 'd5', date: '2027-01-11', subtitle: '返程 (KIX)' }
+              { id: 'd5', date: '2027-01-11', subtitle: '南海 Rapi:t 返程 (KIX)' }
             ],
             activities: [
               { id: 'a1', dayId: 'd1', period: 'morning', time: '11:55', title: '抵達關西機場 (KIX)', from: 'TPE', to: 'KIX', method: '航班', duration: '約 2h40m', fare: 0, fareCurrency: 'JPY', payment: '免費', notes: '入境後往第一航廈 12 號乘車處搭接駁巴士前往高速船碼頭。' },
-              { id: 'a2', dayId: 'd1', period: 'afternoon', time: '13:05', title: '神戶高速船 ＋ Port Liner 至三宮', from: '關西機場', to: '三宮站', method: '高速船＋Port Liner', duration: '約 65~75 分', fare: 1880, fareCurrency: 'JPY', payment: '現金', notes: '購買「高速船＋Port Liner 套票」(¥1,880)。' },
+              { id: 'a2', dayId: 'd1', period: 'afternoon', time: '13:05', title: '神戶高速船 ＋ Port Liner 至三宮', from: '關西機場', to: '三宮站', method: '高速船＋Port Liner', duration: '約 65~75 分', fare: 1880, fareCurrency: 'JPY', payment: '現金', notes: '參考資訊：https://www.kobe-access.jp/' },
               { id: 'a3', dayId: 'd1', period: 'evening', time: '17:30', title: '神戶臨海樂園 Harborland', from: '三宮站', to: '臨海樂園', method: 'JR 神戶線(來回)', duration: '約 15 分', fare: 280, fareCurrency: 'JPY', payment: '交通卡', notes: '港邊晚風較涼，注意保暖。' },
               { id: 'a4', dayId: 'd2', period: 'morning', time: '09:00', title: '姬路城參觀', from: 'JR 三ノ宮站', to: 'JR 姬路站', method: 'JR 新快速', duration: '約 40 分', fare: 960, fareCurrency: 'JPY', payment: '交通卡', notes: '步行與階梯較多，建議穿好走的鞋。' },
               { id: 'a5', dayId: 'd2', period: 'afternoon', time: '13:30', title: '明石海峽大橋與舞子公園', from: 'JR 姬路站', to: 'JR 舞子站', method: '新快速至明石轉車', duration: '約 30 分', fare: 660, fareCurrency: 'JPY', payment: '交通卡', notes: '新快速不停舞子站，請在明石站轉普通/快速。' },
               { id: 'a6', dayId: 'd2', period: 'evening', time: '17:00', title: '返回神戶三宮晚餐', from: 'JR 舞子站', to: 'JR 三ノ宮站', method: 'JR 快速', duration: '約 20 分', fare: 320, fareCurrency: 'JPY', payment: '交通卡', notes: '三宮與元町商圈自由用餐。' },
-              { id: 'a7', dayId: 'd3', period: 'morning', time: '09:30', title: '神戶市區早 K', from: '', to: '', method: '', duration: '', fare: 0, fareCurrency: 'JPY', payment: '免費', notes: '悠閒唱到中午，再前往有馬溫泉。' },
-              { id: 'a8', dayId: 'd3', period: 'afternoon', time: '12:30', title: '有馬溫泉老街與泡湯', from: '三宮', to: '有馬溫泉', method: '高速巴士 / 電車', duration: '約 35 分', fare: 780, fareCurrency: 'JPY', payment: '交通卡', notes: '泡完湯穿暖再上六甲山。' },
-              { id: 'a9', dayId: 'd3', period: 'evening', time: '16:30', title: '六甲山纜車與夜景', from: '有馬溫泉站', to: '三宮站', method: '空中纜車＋巴士', duration: '約 60 分', fare: 2500, fareCurrency: 'JPY', payment: '現金', notes: '留意冬季末班車時間。' },
-              { id: 'a10', dayId: 'd4', period: 'morning', time: '08:00', title: '京都下鴨神社', from: 'JR 三ノ宮站', to: '下鴨神社前', method: 'JR 新快速＋巴士', duration: '約 80 分', fare: 1340, fareCurrency: 'JPY', payment: '交通卡', notes: '可先在京都站寄放行李。' },
-              { id: 'a11', dayId: 'd4', period: 'evening', time: '16:30', title: '前往大阪難波逛街', from: 'JR 京都站', to: '大阪難波', method: 'JR 新快速＋御堂筋線', duration: '約 50 分', fare: 820, fareCurrency: 'JPY', payment: '交通卡', notes: '保留晚上心齋橋與道頓堀逛街時間。' },
-              { id: 'a12', dayId: 'd5', period: 'afternoon', time: '14:30', title: '前往關西機場 (KIX)', from: '南海難波站', to: '關西機場站', method: '空港急行', duration: '約 45 分', fare: 970, fareCurrency: 'JPY', payment: '交通卡', notes: '確認終點為「関西空港」。' }
+              { id: 'a7', dayId: 'd3', period: 'morning', time: '09:30', title: '神戶市區早 K（至 11:30）', from: '', to: '', method: '', duration: '', fare: 0, fareCurrency: 'JPY', payment: '免費', notes: '唱完吃午餐，再前往生田神社或南京町散步。' },
+              { id: 'a8', dayId: 'd3', period: 'afternoon', time: '15:00', title: '摩耶山 掬星台（夕陽與夜景）', from: '三宮', to: '掬星台', method: '巴士＋まやビューライン', duration: '約 45 分', fare: 1560, fareCurrency: 'JPY', payment: '現金', notes: '纜車公告：https://kobe-rope.jp/maya/' },
+              { id: 'a9', dayId: 'd3', period: 'evening', time: '19:30', title: '恋野温泉 うはらの湯（泡湯＋晚餐）', from: '摩耶山麓', to: '住吉／魚崎', method: '電車／步行', duration: '約 25 分', fare: 540, fareCurrency: 'JPY', payment: '交通卡', notes: '營業至 23:30，下山後暖身用餐。' },
+              { id: 'a10', dayId: 'd4', period: 'morning', time: '08:30', title: '京都下鴨神社', from: 'JR 三ノ宮站', to: '下鴨神社前', method: 'JR 新快速＋巴士', duration: '約 80 分', fare: 1340, fareCurrency: 'JPY', payment: '交通卡', notes: '可先在京都站寄放行李。' },
+              { id: 'a11', dayId: 'd4', period: 'evening', time: '16:30', title: '前往大阪難波逛街', from: 'JR 京都站', to: '大阪難波', method: 'JR 新快速＋御堂筋線', duration: '約 50 分', fare: 820, fareCurrency: 'JPY', payment: '交通卡', notes: '心齋橋與道頓堀自由逛街。' },
+              { id: 'a12', dayId: 'd5', period: 'afternoon', time: '14:30', title: '南海電鐵 Rapi:t 前往關西機場', from: '南海難波站', to: '關西機場站', method: 'Rapi:t 特急', duration: '約 39 分', fare: 1410, fareCurrency: 'JPY', payment: '信用卡', notes: '單買數位電子票，確認終點為「関西空港」。' }
             ],
             shopCategories: [
               { id: 'c1', name: '藥妝' },
@@ -787,6 +898,7 @@
       return '免費';
     }
 
+    // 向下相容舊版 JSON 備份結構
     function normalizeTrip(t, idx) {
       const days = Array.isArray(t.days)
         ? t.days.map((d, i) => ({
@@ -880,6 +992,7 @@
     let toastTimer = null;
 
     function saveStore() {
+      if (isReadOnly) return;
       try {
         store.version = SCHEMA_VERSION;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
@@ -889,6 +1002,7 @@
     }
 
     function getActiveTrip() {
+      if (isReadOnly && sharedTrip) return sharedTrip;
       return store.trips.find(t => t.id === activeTripId) || null;
     }
 
@@ -908,6 +1022,260 @@
       toastTimer = setTimeout(() => {
         el.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-300 -translate-y-2';
       }, 2200);
+    }
+
+    function toggleDashboardCurrency() {
+      dashboardCurrency = dashboardCurrency === 'JPY' ? 'TWD' : 'JPY';
+      const trip = getActiveTrip();
+      if (trip) renderDetail();
+      showToast('儀表板幣別已切換為 ' + dashboardCurrency);
+    }
+
+    // ============ 純行程分享功能 ============
+    function buildItinerarySharePayload(trip) {
+      return {
+        v: 1,
+        type: 'itinerary-only',
+        sharedAt: new Date().toISOString().slice(0, 10),
+        title: String(trip.title || '旅程行程').trim(),
+        startDate: trip.startDate || '',
+        endDate: trip.endDate || '',
+        days: (trip.days || []).map(d => ({
+          id: d.id,
+          date: d.date || '',
+          subtitle: d.subtitle || ''
+        })),
+        activities: (trip.activities || []).map(a => ({
+          id: a.id,
+          dayId: a.dayId,
+          period: a.period,
+          time: a.time || '',
+          title: a.title || '',
+          from: a.from || '',
+          to: a.to || '',
+          method: a.method || '',
+          duration: a.duration || '',
+          fare: 0,
+          fareCurrency: 'JPY',
+          payment: '免費',
+          notes: a.notes || ''
+        }))
+      };
+    }
+
+    function buildItineraryText(trip) {
+      const periods = [
+        { key: 'morning', label: '上午' },
+        { key: 'afternoon', label: '下午' },
+        { key: 'evening', label: '晚上' }
+      ];
+      const lines = ['✈️ ' + (trip.title || '行程表'), ''];
+
+      (trip.days || []).slice(0, 5).forEach((day, idx) => {
+        const dateLabel = day.date ? '（' + formatMD(day.date) + '）' : '';
+        lines.push('Day ' + (idx + 1) + dateLabel);
+
+        let hasItem = false;
+        periods.forEach(p => {
+          const list = (trip.activities || [])
+            .filter(a => a.dayId === day.id && a.period === p.key)
+            .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+          list.forEach(act => {
+            const title = (act.title || '').trim();
+            if (!title) return;
+            const timePart = act.time ? '（' + act.time + '）' : '';
+            lines.push('・' + p.label + timePart + '：' + title);
+            hasItem = true;
+          });
+        });
+
+        if (!hasItem) lines.push('・（尚未安排）');
+        lines.push('');
+      });
+
+      return lines.join('\n').trim();
+    }
+
+    // UTF-8 + Base64URL 編碼（支援中文且避免截斷）
+    function encodeSharePayload(payload) {
+      const json = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(json);
+      let binary = '';
+      bytes.forEach(b => { binary += String.fromCharCode(b); });
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSharePayload(encoded) {
+      const base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+    }
+
+    function createShareLink(trip) {
+      const payload = buildItinerarySharePayload(trip);
+      const encoded = encodeSharePayload(payload);
+      const baseUrl = window.location.href.split('#')[0];
+      const url = baseUrl + '#share=' + encoded;
+      return { url: url, tooLong: url.length > 4000, payload: payload };
+    }
+
+    function openShareModal() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      document.getElementById('shareTextPreview').textContent = buildItineraryText(trip);
+      const linkInfo = createShareLink(trip);
+      document.getElementById('shareUrlLengthBadge').textContent = linkInfo.url.length + ' 字元';
+      document.getElementById('shareLinkWarning').classList.toggle('hidden', !linkInfo.tooLong);
+      openModal('shareModal');
+    }
+
+    async function copyShareItineraryText() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      try {
+        await copyToClipboard(buildItineraryText(trip));
+        showToast('已複製純文字行程表');
+      } catch (e) {
+        showToast('複製失敗', true);
+      }
+    }
+
+    async function copyShareLink() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      try {
+        const linkInfo = createShareLink(trip);
+        await copyToClipboard(linkInfo.url);
+        showToast(linkInfo.tooLong ? '已複製連結（長度較長，建議改傳文字或檔案）' : '已複製唯讀分享連結');
+      } catch (e) {
+        showToast('複製連結失敗', true);
+      }
+    }
+
+    function downloadItineraryShareFile() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      try {
+        const payload = buildItinerarySharePayload(trip);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (payload.title || 'itinerary') + '_純行程分享.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已下載純行程分享檔');
+      } catch (e) {
+        showToast('下載失敗', true);
+      }
+    }
+
+    function updateModeIndicator() {
+      const indicator = document.getElementById('modeIndicatorText');
+      const toggleLabel = document.getElementById('modeToggleLabel');
+      if (indicator) indicator.textContent = isReadOnly ? '唯讀分享模式' : '本機編輯模式';
+      if (toggleLabel) toggleLabel.textContent = isReadOnly ? '本機編輯模式' : '唯讀分享預覽';
+    }
+
+    function previewReadOnlyFromFirstTrip() {
+      const firstTrip = store.trips[0];
+      if (!firstTrip) return;
+      const payload = buildItinerarySharePayload(firstTrip);
+      const encoded = encodeSharePayload(payload);
+      window.location.hash = 'share=' + encoded;
+      initShareMode();
+      showToast('已進入唯讀分享預覽');
+    }
+
+    function togglePreviewReadOnlyMode() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      if (!isReadOnly) {
+        isReadOnly = true;
+        sharedTrip = normalizeTrip(buildItinerarySharePayload(trip), 0);
+        document.body.classList.add('read-only-mode');
+        switchDetailTab('itinerary');
+        renderDetail();
+        showToast('已切換為唯讀分享預覽');
+      } else {
+        isReadOnly = false;
+        sharedTrip = null;
+        document.body.classList.remove('read-only-mode');
+        if (window.location.hash.startsWith('#share=')) {
+          try { history.replaceState(null, '', window.location.href.split('#')[0]); } catch (e) {}
+        }
+        if (!activeTripId && store.trips[0]) activeTripId = store.trips[0].id;
+        switchDetailTab('itinerary');
+        renderDetail();
+        showToast('已切回本機編輯模式');
+      }
+    }
+
+    function initShareMode() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#share=')) return false;
+      try {
+        const encoded = hash.slice('#share='.length);
+        const data = decodeSharePayload(encoded);
+        if (data && data.type === 'itinerary-only') {
+          isReadOnly = true;
+          sharedTrip = normalizeTrip(data, 0);
+          activeDayId = sharedTrip.days[0] ? sharedTrip.days[0].id : null;
+          document.body.classList.add('read-only-mode');
+          document.getElementById('homeView').classList.add('hidden');
+          document.getElementById('detailView').classList.remove('hidden');
+          switchDetailTab('itinerary');
+          renderDetail();
+          return true;
+        }
+      } catch (e) {
+        console.warn('分享連結解析失敗', e);
+        showToast('分享連結無效或已損毀', true);
+      }
+      return false;
+    }
+
+    function cloneSharedTripToLocal() {
+      if (!sharedTrip) return;
+      const cloned = normalizeTrip({
+        ...sharedTrip,
+        id: 'trip-' + Date.now(),
+        title: sharedTrip.title + '（複製）',
+        shopCategories: [
+          { id: 'c1-' + Date.now(), name: '藥妝' },
+          { id: 'c2-' + Date.now(), name: '伴手禮' },
+          { id: 'c3-' + Date.now(), name: '服飾/雜貨' }
+        ],
+        shopItems: [],
+        topUps: []
+      }, 0);
+      isReadOnly = false;
+      sharedTrip = null;
+      document.body.classList.remove('read-only-mode');
+      try { history.replaceState(null, '', window.location.href.split('#')[0]); } catch (e) {}
+      store.trips.unshift(cloned);
+      saveStore();
+      openTripDetail(cloned.id);
+      showToast('已複製到你的旅程，現在可以編輯！');
     }
 
     // ============ Modal 控制 ============
@@ -945,6 +1313,7 @@
 
     // ============ 視圖切換 ============
     function goHome() {
+      if (isReadOnly) return;
       activeTripId = null;
       document.getElementById('detailView').classList.add('hidden');
       document.getElementById('homeView').classList.remove('hidden');
@@ -966,8 +1335,9 @@
     }
 
     function switchDetailTab(tab) {
+      if (isReadOnly) tab = 'itinerary';
       const dashboard = document.getElementById('transportDashboard');
-      if (dashboard) {
+      if (dashboard && !isReadOnly) {
         dashboard.classList.toggle('hidden', tab === 'shopping');
       }
       ['itinerary', 'shopping', 'topup'].forEach(t => {
@@ -1037,14 +1407,18 @@
       const trip = getActiveTrip();
       if (!trip) return goHome();
 
+      updateModeIndicator();
       document.getElementById('detailTripTitle').textContent = trip.title;
       document.getElementById('headerRateBadge').textContent = '1 JPY = ' + trip.exchangeRate + ' TWD';
+      document.getElementById('headerCurrencyBadge').textContent = dashboardCurrency;
 
-      renderDashboard(trip);
+      if (!isReadOnly) renderDashboard(trip);
       renderDayPills(trip);
       renderDayContent(trip);
-      renderShopping(trip);
-      renderTopUps(trip);
+      if (!isReadOnly) {
+        renderShopping(trip);
+        renderTopUps(trip);
+      }
       refreshIcons();
     }
 
@@ -1060,9 +1434,9 @@
       const topUpJpy = trip.topUps.reduce((sum, r) => sum + fareToJpy(r.amount, r.currency, rate), 0);
 
       document.getElementById('dashEstTotalLabel').textContent = trip.days.length + '日合計交通費';
-      document.getElementById('dashEstTotal').textContent = '¥' + totalFare.toLocaleString();
-      document.getElementById('dashDayTotal').textContent = '¥' + dayFare.toLocaleString();
-      document.getElementById('dashTopUpTotal').textContent = '¥' + topUpJpy.toLocaleString();
+      document.getElementById('dashEstTotal').textContent = formatDashboardAmount(totalFare, rate);
+      document.getElementById('dashDayTotal').textContent = formatDashboardAmount(dayFare, rate);
+      document.getElementById('dashTopUpTotal').textContent = formatDashboardAmount(topUpJpy, rate);
     }
 
     function renderDayPills(trip) {
@@ -1088,7 +1462,7 @@
       activeDayId = dayId;
       const trip = getActiveTrip();
       if (!trip) return;
-      renderDashboard(trip);
+      if (!isReadOnly) renderDashboard(trip);
       renderDayPills(trip);
       renderDayContent(trip);
       refreshIcons();
@@ -1114,8 +1488,8 @@
         '<div class="px-1">' +
           '<div class="flex items-center gap-1">' +
             '<h2 class="text-base font-bold text-brand-dark">Day ' + (dayIdx + 1) + '（' + formatMD(day.date) + '）</h2>' +
-            '<button type="button" onclick="openDayModal(\'' + day.id + '\')" title="管理日期" class="text-[11px] text-slate-400 hover:text-brand-dark flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg hover:bg-brand-light transition"><i data-lucide="pencil" class="w-3 h-3"></i>管理</button>' +
-            '<button type="button" onclick="confirmDeleteDay(\'' + day.id + '\')" title="刪除這一天" class="text-[11px] text-slate-400 hover:text-rose-600 flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-3 h-3"></i>刪除</button>' +
+            '<button type="button" onclick="openDayModal(\'' + day.id + '\')" title="管理日期" class="edit-only text-[11px] text-slate-400 hover:text-brand-dark flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg hover:bg-brand-light transition"><i data-lucide="pencil" class="w-3 h-3"></i>管理</button>' +
+            '<button type="button" onclick="confirmDeleteDay(\'' + day.id + '\')" title="刪除這一天" class="edit-only text-[11px] text-slate-400 hover:text-rose-600 flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-3 h-3"></i>刪除</button>' +
           '</div>' +
           (day.subtitle ? '<p class="text-xs text-slate-500 mt-0.5">' + escapeHtml(day.subtitle) + '</p>' : '') +
         '</div>';
@@ -1137,13 +1511,14 @@
           html +=
             '<div class="bg-white/80 rounded-2xl p-5 border border-dashed border-slate-200 flex flex-col items-center justify-center gap-2 text-center">' +
               '<span class="text-xs text-slate-400">此時段尚無行程</span>' +
-              '<button type="button" onclick="openActivityModal(null, \'' + day.id + '\', \'' + p.key + '\')" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-brand-light border border-brand-border text-brand-dark hover:bg-brand-border/50 text-xs font-semibold transition active:scale-95">' +
+              '<button type="button" onclick="openActivityModal(null, \'' + day.id + '\', \'' + p.key + '\')" class="edit-only inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-brand-light border border-brand-border text-brand-dark hover:bg-brand-border/50 text-xs font-semibold transition active:scale-95">' +
                 '<i data-lucide="plus" class="w-3.5 h-3.5"></i>新增' +
               '</button>' +
             '</div>';
         } else {
           html += list.map(act => {
-            const hasTransit = act.from || act.to || act.method || act.duration || Number(act.fare) > 0;
+            const showTransitPrice = !isReadOnly;
+            const hasTransit = act.from || act.to || act.method || act.duration || (showTransitPrice && Number(act.fare) > 0);
             const payText = act.payment === '交通卡' ? cardLabel : (act.payment || '免費');
             const sym = act.fareCurrency === 'TWD' ? 'NT$' : '¥';
             const fareText = Number(act.fare) > 0 ? sym + Number(act.fare).toLocaleString() : '免費';
@@ -1154,7 +1529,7 @@
                     (act.time ? '<span class="shrink-0 px-2 py-0.5 rounded-lg bg-brand text-white text-xs font-bold mt-0.5">' + escapeHtml(act.time) + '</span>' : '') +
                     '<h3 class="text-sm font-bold text-slate-800 leading-snug">' + escapeHtml(act.title) + '</h3>' +
                   '</div>' +
-                  '<button type="button" onclick="openActivityModal(\'' + act.id + '\')" class="shrink-0 p-1.5 rounded-xl text-slate-400 hover:text-brand-dark hover:bg-brand-light transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>' +
+                  '<button type="button" onclick="openActivityModal(\'' + act.id + '\')" class="edit-only shrink-0 p-1.5 rounded-xl text-slate-400 hover:text-brand-dark hover:bg-brand-light transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>' +
                 '</div>' +
                 (hasTransit
                   ? '<div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 text-xs space-y-1">' +
@@ -1166,10 +1541,12 @@
                           (act.method ? '<span>' + escapeHtml(act.method) + '</span>' : '') +
                           (act.duration ? '<span class="inline-flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>' + escapeHtml(act.duration) + '</span>' : '') +
                         '</div>' +
-                        '<div class="flex items-center gap-1.5">' +
-                          '<span class="font-bold text-brand-dark">' + fareText + '</span>' +
-                          '<span class="px-2 py-0.5 rounded-md bg-brand-light text-brand-dark border border-brand-border text-[10px] font-bold">' + escapeHtml(payText) + '</span>' +
-                        '</div>' +
+                        (showTransitPrice
+                          ? '<div class="flex items-center gap-1.5">' +
+                              '<span class="font-bold text-brand-dark">' + fareText + '</span>' +
+                              '<span class="px-2 py-0.5 rounded-md bg-brand-light text-brand-dark border border-brand-border text-[10px] font-bold">' + escapeHtml(payText) + '</span>' +
+                            '</div>'
+                          : '') +
                       '</div>' +
                     '</div>'
                   : '') +
@@ -1183,7 +1560,7 @@
             );
           }).join('');
           html +=
-            '<button type="button" onclick="openActivityModal(null, \'' + day.id + '\', \'' + p.key + '\')" class="w-full py-2 rounded-xl border border-dashed border-brand-border bg-white/70 hover:bg-brand-light text-brand-dark text-xs font-semibold flex items-center justify-center gap-1 transition active:scale-[0.99]">' +
+            '<button type="button" onclick="openActivityModal(null, \'' + day.id + '\', \'' + p.key + '\')" class="edit-only w-full py-1 rounded-xl hover:bg-brand-light text-brand-dark text-xs font-semibold flex items-center justify-center gap-1 transition active:scale-[0.99]">' +
               '<i data-lucide="plus" class="w-3.5 h-3.5"></i>新增行程' +
             '</button>';
         }
@@ -1834,7 +2211,7 @@
       });
     }
 
-    // ============ 匯出 / 匯入 ============
+    // ============ 匯出 / 匯入（支援完整備份與純行程分享檔） ============
     function exportAllData() {
       try {
         const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
@@ -1859,14 +2236,33 @@
       reader.onload = function(e) {
         try {
           const parsed = JSON.parse(String(e.target.result || ''));
-          if (!parsed || !Array.isArray(parsed.trips)) throw new Error('格式錯誤');
-          store = {
-            version: SCHEMA_VERSION,
-            trips: parsed.trips.map((t, i) => normalizeTrip(t, i))
-          };
-          saveStore();
-          goHome();
-          showToast('已成功匯入備份');
+          if (parsed && parsed.type === 'itinerary-only') {
+            const imported = normalizeTrip({
+              ...parsed,
+              id: 'trip-' + Date.now(),
+              shopCategories: [
+                { id: 'c1-' + Date.now(), name: '藥妝' },
+                { id: 'c2-' + Date.now(), name: '伴手禮' },
+                { id: 'c3-' + Date.now(), name: '服飾/雜貨' }
+              ],
+              shopItems: [],
+              topUps: []
+            }, 0);
+            store.trips.unshift(imported);
+            saveStore();
+            openTripDetail(imported.id);
+            showToast('已匯入純行程分享檔');
+          } else if (parsed && Array.isArray(parsed.trips)) {
+            store = {
+              version: SCHEMA_VERSION,
+              trips: parsed.trips.map((t, i) => normalizeTrip(t, i))
+            };
+            saveStore();
+            goHome();
+            showToast('已成功匯入備份');
+          } else {
+            throw new Error('格式錯誤');
+          }
         } catch (err) {
           showToast('匯入失敗：JSON 格式不正確', true);
         }
@@ -1876,8 +2272,10 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      saveStore();
-      renderHome();
+      if (!initShareMode()) {
+        saveStore();
+        renderHome();
+      }
       refreshIcons();
     });
   </script>
