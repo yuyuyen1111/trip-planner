@@ -6,8 +6,10 @@
   <title>旅手帳 Trip Planner</title>
   <!-- sns -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a06f8e'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='white'%3E%E2%9C%88%3C/text%3E%3C/svg%3E">
-  <meta property="og:description" content="日本旅程規劃、交通卡儲值與預算記帳工具。">
-  <meta property="og:url" content="https://yuyuyen1111.github.io/trip-planner/">
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="旅手帳 Trip Planner" />
+  <meta property="og:description" content="日本旅程規劃、交通卡儲值與預算記帳工具。" />
+  <meta property="og:url" content="https://yuyuyen1111.github.io/trip-planner/" />
   <!-- Google Fonts: Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -69,6 +71,15 @@
     .custom-checkbox:checked + div svg {
       opacity: 1;
       transform: scale(1);
+    }
+    .note-link {
+      color: #7d526e;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+    .note-link:hover {
+      color: #a06f8e;
     }
   </style>
 </head>
@@ -143,7 +154,7 @@
     </header>
 
     <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
-      <!-- 頂部 3 卡式交通儀表板 -->
+      <!-- 頂部 3 卡式交通儀表板（僅行程與儲值頁顯示） -->
       <section id="transportDashboard" class="grid grid-cols-3 gap-2.5">
         <div class="bg-gradient-to-br from-brand to-brand-dark text-white rounded-2xl p-3 text-center shadow-sm">
           <div id="dashEstTotalLabel" class="text-[10px] text-white/85 font-medium truncate">5日合計交通費</div>
@@ -405,14 +416,21 @@
                 <input type="text" id="act-duration" placeholder="例：約 40 分" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-brand" />
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-1">交通費用 (¥)</label>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">交通費用</label>
                 <input type="number" id="act-fare" min="0" value="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-brand" />
               </div>
               <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">幣別</label>
+                <select id="act-currency" class="w-full px-2 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-brand">
+                  <option value="JPY">JPY 日幣</option>
+                  <option value="TWD">TWD 台幣</option>
+                </select>
+              </div>
+              <div>
                 <label class="block text-[11px] font-medium text-slate-500 mb-1">付款方式</label>
-                <select id="act-payment" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-brand">
+                <select id="act-payment" class="w-full px-2 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-brand">
                   <option value="交通卡" id="act-payment-card-opt">交通卡</option>
                   <option value="現金">現金</option>
                   <option value="信用卡">信用卡</option>
@@ -422,8 +440,8 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">備註 / 提醒</label>
-            <textarea id="act-notes" rows="3" placeholder="末班車時間、預約代碼、寄放行李提醒..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand"></textarea>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">備註 / 提醒（支援網址自動點擊）</label>
+            <textarea id="act-notes" rows="3" placeholder="末班車時間、預約代碼、https://... 連結..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand"></textarea>
           </div>
         </div>
         <div class="shrink-0 border-t border-slate-100 bg-slate-50 px-5 py-3 flex items-center justify-between gap-2">
@@ -483,7 +501,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">付款方式</label>
-              <select id="shop-payment" class="w-full px-2 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-brand">
+              <select id="shop-payment" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-brand">
                 <option value="現金">現金</option>
                 <option value="信用卡">信用卡</option>
                 <option value="電子支付">電子支付</option>
@@ -492,7 +510,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">備註</label>
-            <textarea id="shop-note" rows="2" placeholder="尺寸、色號、免稅提醒..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand"></textarea>
+            <textarea id="shop-note" rows="2" placeholder="尺寸、色號、免稅提醒、網址..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand"></textarea>
           </div>
         </div>
         <div class="shrink-0 border-t border-slate-100 bg-slate-50 px-5 py-3 flex items-center justify-between gap-2">
@@ -575,7 +593,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">備註 / 儲值地點</label>
-            <input type="text" id="topup-note" placeholder="例如：關西機場售票機" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand" />
+            <input type="text" id="topup-note" placeholder="例如：關西機場售票機、https://..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand" />
           </div>
         </div>
         <div class="shrink-0 border-t border-slate-100 bg-slate-50 px-5 py-3 flex items-center justify-between gap-2">
@@ -684,6 +702,14 @@
         .replace(/'/g, '&#39;');
     }
 
+    function linkify(str) {
+      if (str === null || str === undefined) return '';
+      const escaped = escapeHtml(str);
+      return escaped.replace(/(https?:\/\/[^\s<]+)/g, function(url) {
+        return '<a href="' + url + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="note-link">' + url + '</a>';
+      });
+    }
+
     function formatMD(dateStr) {
       if (!dateStr) return '--/--';
       const parts = String(dateStr).split('-');
@@ -694,6 +720,12 @@
     function getCardLabel(trip) {
       const val = (trip && typeof trip.cardType === 'string') ? trip.cardType.trim() : '';
       return val || '交通卡';
+    }
+
+    function fareToJpy(fare, currency, rate) {
+      const amount = Number(fare) || 0;
+      const r = Number(rate) > 0 ? Number(rate) : 0.215;
+      return currency === 'TWD' ? Math.round(amount / r) : amount;
     }
 
     function getDefaultStore() {
@@ -715,18 +747,18 @@
               { id: 'd5', date: '2027-01-11', subtitle: '返程 (KIX)' }
             ],
             activities: [
-              { id: 'a1', dayId: 'd1', period: 'morning', time: '11:55', title: '抵達關西機場 (KIX)', from: 'TPE', to: 'KIX', method: '航班', duration: '約 2h40m', fare: 0, payment: '免費', notes: '入境後往第一航廈 12 號乘車處搭接駁巴士前往高速船碼頭。' },
-              { id: 'a2', dayId: 'd1', period: 'afternoon', time: '13:05', title: '神戶高速船 ＋ Port Liner 至三宮', from: '關西機場', to: '三宮站', method: '高速船＋Port Liner', duration: '約 65~75 分', fare: 1880, payment: '現金', notes: '購買「高速船＋Port Liner 套票」(¥1,880)。' },
-              { id: 'a3', dayId: 'd1', period: 'evening', time: '17:30', title: '神戶臨海樂園 Harborland', from: '三宮站', to: '臨海樂園', method: 'JR 神戶線(來回)', duration: '約 15 分', fare: 280, payment: '交通卡', notes: '港邊晚風較涼，注意保暖。' },
-              { id: 'a4', dayId: 'd2', period: 'morning', time: '09:00', title: '姬路城參觀', from: 'JR 三ノ宮站', to: 'JR 姬路站', method: 'JR 新快速', duration: '約 40 分', fare: 960, payment: '交通卡', notes: '步行與階梯較多，建議穿好走的鞋。' },
-              { id: 'a5', dayId: 'd2', period: 'afternoon', time: '13:30', title: '明石海峽大橋與舞子公園', from: 'JR 姬路站', to: 'JR 舞子站', method: '新快速至明石轉車', duration: '約 30 分', fare: 660, payment: '交通卡', notes: '新快速不停舞子站，請在明石站轉普通/快速。' },
-              { id: 'a6', dayId: 'd2', period: 'evening', time: '17:00', title: '返回神戶三宮晚餐', from: 'JR 舞子站', to: 'JR 三ノ宮站', method: 'JR 快速', duration: '約 20 分', fare: 320, payment: '交通卡', notes: '三宮與元町商圈自由用餐。' },
-              { id: 'a7', dayId: 'd3', period: 'morning', time: '09:30', title: '神戶市區早 K', from: '', to: '', method: '', duration: '', fare: 0, payment: '免費', notes: '悠閒唱到中午，再前往有馬溫泉。' },
-              { id: 'a8', dayId: 'd3', period: 'afternoon', time: '12:30', title: '有馬溫泉老街與泡湯', from: '三宮', to: '有馬溫泉', method: '高速巴士 / 電車', duration: '約 35 分', fare: 780, payment: '交通卡', notes: '泡完湯穿暖再上六甲山。' },
-              { id: 'a9', dayId: 'd3', period: 'evening', time: '16:30', title: '六甲山纜車與夜景', from: '有馬溫泉站', to: '三宮站', method: '空中纜車＋巴士', duration: '約 60 分', fare: 2500, payment: '現金', notes: '留意冬季末班車時間。' },
-              { id: 'a10', dayId: 'd4', period: 'morning', time: '08:00', title: '京都下鴨神社', from: 'JR 三ノ宮站', to: '下鴨神社前', method: 'JR 新快速＋巴士', duration: '約 80 分', fare: 1340, payment: '交通卡', notes: '可先在京都站寄放行李。' },
-              { id: 'a11', dayId: 'd4', period: 'evening', time: '16:30', title: '前往大阪難波逛街', from: 'JR 京都站', to: '大阪難波', method: 'JR 新快速＋御堂筋線', duration: '約 50 分', fare: 820, payment: '交通卡', notes: '保留晚上心齋橋與道頓堀逛街時間。' },
-              { id: 'a12', dayId: 'd5', period: 'afternoon', time: '14:30', title: '前往關西機場 (KIX)', from: '南海難波站', to: '關西機場站', method: '空港急行', duration: '約 45 分', fare: 970, payment: '交通卡', notes: '確認終點為「関西空港」。' }
+              { id: 'a1', dayId: 'd1', period: 'morning', time: '11:55', title: '抵達關西機場 (KIX)', from: 'TPE', to: 'KIX', method: '航班', duration: '約 2h40m', fare: 0, fareCurrency: 'JPY', payment: '免費', notes: '入境後往第一航廈 12 號乘車處搭接駁巴士前往高速船碼頭。' },
+              { id: 'a2', dayId: 'd1', period: 'afternoon', time: '13:05', title: '神戶高速船 ＋ Port Liner 至三宮', from: '關西機場', to: '三宮站', method: '高速船＋Port Liner', duration: '約 65~75 分', fare: 1880, fareCurrency: 'JPY', payment: '現金', notes: '購買「高速船＋Port Liner 套票」(¥1,880)。' },
+              { id: 'a3', dayId: 'd1', period: 'evening', time: '17:30', title: '神戶臨海樂園 Harborland', from: '三宮站', to: '臨海樂園', method: 'JR 神戶線(來回)', duration: '約 15 分', fare: 280, fareCurrency: 'JPY', payment: '交通卡', notes: '港邊晚風較涼，注意保暖。' },
+              { id: 'a4', dayId: 'd2', period: 'morning', time: '09:00', title: '姬路城參觀', from: 'JR 三ノ宮站', to: 'JR 姬路站', method: 'JR 新快速', duration: '約 40 分', fare: 960, fareCurrency: 'JPY', payment: '交通卡', notes: '步行與階梯較多，建議穿好走的鞋。' },
+              { id: 'a5', dayId: 'd2', period: 'afternoon', time: '13:30', title: '明石海峽大橋與舞子公園', from: 'JR 姬路站', to: 'JR 舞子站', method: '新快速至明石轉車', duration: '約 30 分', fare: 660, fareCurrency: 'JPY', payment: '交通卡', notes: '新快速不停舞子站，請在明石站轉普通/快速。' },
+              { id: 'a6', dayId: 'd2', period: 'evening', time: '17:00', title: '返回神戶三宮晚餐', from: 'JR 舞子站', to: 'JR 三ノ宮站', method: 'JR 快速', duration: '約 20 分', fare: 320, fareCurrency: 'JPY', payment: '交通卡', notes: '三宮與元町商圈自由用餐。' },
+              { id: 'a7', dayId: 'd3', period: 'morning', time: '09:30', title: '神戶市區早 K', from: '', to: '', method: '', duration: '', fare: 0, fareCurrency: 'JPY', payment: '免費', notes: '悠閒唱到中午，再前往有馬溫泉。' },
+              { id: 'a8', dayId: 'd3', period: 'afternoon', time: '12:30', title: '有馬溫泉老街與泡湯', from: '三宮', to: '有馬溫泉', method: '高速巴士 / 電車', duration: '約 35 分', fare: 780, fareCurrency: 'JPY', payment: '交通卡', notes: '泡完湯穿暖再上六甲山。' },
+              { id: 'a9', dayId: 'd3', period: 'evening', time: '16:30', title: '六甲山纜車與夜景', from: '有馬溫泉站', to: '三宮站', method: '空中纜車＋巴士', duration: '約 60 分', fare: 2500, fareCurrency: 'JPY', payment: '現金', notes: '留意冬季末班車時間。' },
+              { id: 'a10', dayId: 'd4', period: 'morning', time: '08:00', title: '京都下鴨神社', from: 'JR 三ノ宮站', to: '下鴨神社前', method: 'JR 新快速＋巴士', duration: '約 80 分', fare: 1340, fareCurrency: 'JPY', payment: '交通卡', notes: '可先在京都站寄放行李。' },
+              { id: 'a11', dayId: 'd4', period: 'evening', time: '16:30', title: '前往大阪難波逛街', from: 'JR 京都站', to: '大阪難波', method: 'JR 新快速＋御堂筋線', duration: '約 50 分', fare: 820, fareCurrency: 'JPY', payment: '交通卡', notes: '保留晚上心齋橋與道頓堀逛街時間。' },
+              { id: 'a12', dayId: 'd5', period: 'afternoon', time: '14:30', title: '前往關西機場 (KIX)', from: '南海難波站', to: '關西機場站', method: '空港急行', duration: '約 45 分', fare: 970, fareCurrency: 'JPY', payment: '交通卡', notes: '確認終點為「関西空港」。' }
             ],
             shopCategories: [
               { id: 'c1', name: '藥妝' },
@@ -776,6 +808,7 @@
             method: String(a && a.method ? a.method : ''),
             duration: String(a && a.duration ? a.duration : ''),
             fare: Number(a && a.fare !== undefined ? a.fare : (a && a.minPrice ? a.minPrice : 0)) || 0,
+            fareCurrency: (a && a.fareCurrency === 'TWD') ? 'TWD' : 'JPY',
             payment: normalizePayment(a && a.payment),
             notes: String(a && a.notes ? a.notes : '')
           }))
@@ -1016,18 +1049,15 @@
     }
 
     function renderDashboard(trip) {
+      const rate = trip.exchangeRate || 0.215;
       let totalFare = 0;
       let dayFare = 0;
       trip.activities.forEach(a => {
-        const f = Number(a.fare) || 0;
-        totalFare += f;
-        if (a.dayId === activeDayId) dayFare += f;
+        const fJpy = fareToJpy(a.fare, a.fareCurrency, rate);
+        totalFare += fJpy;
+        if (a.dayId === activeDayId) dayFare += fJpy;
       });
-      const rate = trip.exchangeRate || 0.215;
-      const topUpJpy = trip.topUps.reduce((sum, r) => {
-        const amt = Number(r.amount) || 0;
-        return sum + (r.currency === 'TWD' ? Math.round(amt / rate) : amt);
-      }, 0);
+      const topUpJpy = trip.topUps.reduce((sum, r) => sum + fareToJpy(r.amount, r.currency, rate), 0);
 
       document.getElementById('dashEstTotalLabel').textContent = trip.days.length + '日合計交通費';
       document.getElementById('dashEstTotal').textContent = '¥' + totalFare.toLocaleString();
@@ -1085,6 +1115,7 @@
           '<div class="flex items-center gap-1">' +
             '<h2 class="text-base font-bold text-brand-dark">Day ' + (dayIdx + 1) + '（' + formatMD(day.date) + '）</h2>' +
             '<button type="button" onclick="openDayModal(\'' + day.id + '\')" title="管理日期" class="text-[11px] text-slate-400 hover:text-brand-dark flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg hover:bg-brand-light transition"><i data-lucide="pencil" class="w-3 h-3"></i>管理</button>' +
+            '<button type="button" onclick="confirmDeleteDay(\'' + day.id + '\')" title="刪除這一天" class="text-[11px] text-slate-400 hover:text-rose-600 flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-3 h-3"></i>刪除</button>' +
           '</div>' +
           (day.subtitle ? '<p class="text-xs text-slate-500 mt-0.5">' + escapeHtml(day.subtitle) + '</p>' : '') +
         '</div>';
@@ -1100,18 +1131,22 @@
             '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-light border border-brand-border text-brand-dark text-xs font-bold">' +
               '<i data-lucide="' + p.icon + '" class="w-3.5 h-3.5"></i>' + p.label + '（' + list.length + '）' +
             '</span>' +
-            '<button type="button" onclick="openActivityModal(null, \'' + day.id + '\', \'' + p.key + '\')" class="text-xs font-semibold text-brand-dark hover:underline flex items-center gap-0.5 px-2 py-1">' +
-              '<i data-lucide="plus" class="w-3.5 h-3.5"></i>新增' +
-            '</button>' +
           '</div>';
 
         if (list.length === 0) {
-          html += '<div class="bg-white/80 rounded-2xl p-4 border border-dashed border-slate-200 text-center text-xs text-slate-400">此時段尚無行程，點擊「+ 新增」加入</div>';
+          html +=
+            '<div class="bg-white/80 rounded-2xl p-5 border border-dashed border-slate-200 flex flex-col items-center justify-center gap-2 text-center">' +
+              '<span class="text-xs text-slate-400">此時段尚無行程</span>' +
+              '<button type="button" onclick="openActivityModal(null, \'' + day.id + '\', \'' + p.key + '\')" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-brand-light border border-brand-border text-brand-dark hover:bg-brand-border/50 text-xs font-semibold transition active:scale-95">' +
+                '<i data-lucide="plus" class="w-3.5 h-3.5"></i>新增' +
+              '</button>' +
+            '</div>';
         } else {
           html += list.map(act => {
             const hasTransit = act.from || act.to || act.method || act.duration || Number(act.fare) > 0;
             const payText = act.payment === '交通卡' ? cardLabel : (act.payment || '免費');
-            const fareText = Number(act.fare) > 0 ? '¥' + Number(act.fare).toLocaleString() : '免費';
+            const sym = act.fareCurrency === 'TWD' ? 'NT$' : '¥';
+            const fareText = Number(act.fare) > 0 ? sym + Number(act.fare).toLocaleString() : '免費';
             return (
               '<article class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">' +
                 '<div class="flex items-start justify-between gap-2">' +
@@ -1141,22 +1176,19 @@
                 (act.notes
                   ? '<div class="bg-brand-light border border-brand-border rounded-xl px-3 py-2 text-[11px] text-brand-dark flex items-start gap-1.5">' +
                       '<i data-lucide="sticky-note" class="w-3.5 h-3.5 text-brand shrink-0 mt-0.5"></i>' +
-                      '<span class="whitespace-pre-line">' + escapeHtml(act.notes) + '</span>' +
+                      '<span class="whitespace-pre-line">' + linkify(act.notes) + '</span>' +
                     '</div>'
                   : '') +
               '</article>'
             );
           }).join('');
+          html +=
+            '<button type="button" onclick="openActivityModal(null, \'' + day.id + '\', \'' + p.key + '\')" class="w-full py-2 rounded-xl border border-dashed border-brand-border bg-white/70 hover:bg-brand-light text-brand-dark text-xs font-semibold flex items-center justify-center gap-1 transition active:scale-[0.99]">' +
+              '<i data-lucide="plus" class="w-3.5 h-3.5"></i>新增行程' +
+            '</button>';
         }
         html += '</div>';
       });
-
-      html +=
-        '<div class="pt-4 pb-2 flex justify-center">' +
-          '<button type="button" onclick="confirmDeleteDay(\'' + day.id + '\')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">' +
-            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>刪除這一天（Day ' + (dayIdx + 1) + ' / ' + formatMD(day.date) + '）' +
-          '</button>' +
-        '</div>';
 
       container.innerHTML = html;
     }
@@ -1242,7 +1274,7 @@
                   (sub > 0 ? '<span class="font-bold text-brand-dark">' + sym + sub.toLocaleString() + '</span>' : '') +
                   '<span class="px-1.5 py-0.5 rounded-md bg-brand-light text-brand-dark border border-brand-border text-[10px] font-bold">' + escapeHtml(item.payment) + '</span>' +
                 '</div>' +
-                (item.note ? '<p class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] text-slate-500">' + escapeHtml(item.note) + '</p>' : '') +
+                (item.note ? '<p class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] text-slate-500 whitespace-pre-line">' + linkify(item.note) + '</p>' : '') +
               '</div>' +
             '</div>' +
           '</article>'
@@ -1265,10 +1297,14 @@
 
     // ============ 交通卡儲值渲染 ============
     function renderTopUps(trip) {
+      const rate = trip.exchangeRate || 0.215;
       const list = (trip.topUps || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const sumJpy = list.reduce((s, r) => s + (r.currency === 'JPY' ? Number(r.amount) || 0 : 0), 0);
       const sumTwd = list.reduce((s, r) => s + (r.currency === 'TWD' ? Number(r.amount) || 0 : 0), 0);
-      const estTraffic = trip.activities.filter(a => a.payment === '交通卡').reduce((s, a) => s + (Number(a.fare) || 0), 0);
+      const totalTopUpJpy = list.reduce((s, r) => s + fareToJpy(r.amount, r.currency, rate), 0);
+      const estTraffic = trip.activities
+        .filter(a => a.payment === '交通卡')
+        .reduce((s, a) => s + fareToJpy(a.fare, a.fareCurrency, rate), 0);
 
       document.getElementById('topupCardTypeLabel').textContent = getCardLabel(trip);
       document.getElementById('topupCountText').textContent = '共 ' + list.length + ' 筆儲值紀錄';
@@ -1276,7 +1312,7 @@
       document.getElementById('topupSumTwd').textContent = '台幣：NT$' + sumTwd.toLocaleString();
       document.getElementById('topupEstTraffic').textContent = '¥' + estTraffic.toLocaleString();
 
-      const diff = sumJpy - estTraffic;
+      const diff = totalTopUpJpy - estTraffic;
       document.getElementById('topupDiffText').textContent = diff >= 0 ? ('預估尚餘 ¥' + diff.toLocaleString()) : ('預估不足 ¥' + Math.abs(diff).toLocaleString());
 
       const container = document.getElementById('topUpListContainer');
@@ -1297,7 +1333,7 @@
                 '<span class="text-base font-bold text-brand-dark">' + (r.currency === 'TWD' ? 'NT$' : '¥') + Number(r.amount).toLocaleString() + '</span>' +
                 '<span class="px-2 py-0.5 rounded-md bg-brand-light text-brand-dark border border-brand-border text-[10px] font-bold">' + escapeHtml(r.payment) + '</span>' +
               '</div>' +
-              '<p class="text-xs text-slate-500 mt-0.5 truncate">' + escapeHtml(r.note || '無備註') + '</p>' +
+              '<p class="text-xs text-slate-500 mt-0.5 break-words">' + (r.note ? linkify(r.note) : '無備註') + '</p>' +
             '</div>' +
           '</div>' +
           '<div class="flex items-center gap-1 shrink-0">' +
@@ -1530,6 +1566,7 @@
         document.getElementById('act-method').value = a.method || '';
         document.getElementById('act-duration').value = a.duration || '';
         document.getElementById('act-fare').value = a.fare || 0;
+        document.getElementById('act-currency').value = a.fareCurrency || 'JPY';
         document.getElementById('act-payment').value = a.payment || '交通卡';
         document.getElementById('act-notes').value = a.notes || '';
       } else {
@@ -1538,6 +1575,7 @@
         document.getElementById('act-id').value = '';
         daySelect.value = defaultDayId || activeDayId || (trip.days[0] ? trip.days[0].id : '');
         document.getElementById('act-period').value = defaultPeriod || 'morning';
+        document.getElementById('act-currency').value = 'JPY';
         document.getElementById('act-payment').value = '交通卡';
       }
       openModal('activityModal');
@@ -1559,6 +1597,7 @@
         method: document.getElementById('act-method').value.trim(),
         duration: document.getElementById('act-duration').value.trim(),
         fare: parseInt(document.getElementById('act-fare').value, 10) || 0,
+        fareCurrency: document.getElementById('act-currency').value === 'TWD' ? 'TWD' : 'JPY',
         payment: document.getElementById('act-payment').value,
         notes: document.getElementById('act-notes').value.trim()
       };
